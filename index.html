@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toplama Problemleri Testi</title>
+    <!-- Google Fonts: Quicksand --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Renk Paleti (Görseldeki gibi sabit) */
+            --mavi: #50b3f5;
+            --pembe: #f472b6;
+            --yesil: #92d050;
+            --sari: #f5c542;
+
+            /* Durum Renkleri */
+            --dogru: #4CAF50;
+            --yanlis: #F44336;
+            
+            /* Yeni Tasarım Renkleri */
+            --arkaplan: #f0f4f8; /* Açık mavi/gri arka plan */
+            --kart-arkaplan: #ffffff; /* Beyaz kart */
+            --yazi-rengi: #222; /* Koyu ana yazı rengi */
+            --yazi-rengi-acik: #555; /* İkincil yazı rengi */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: auto; /* Gerektiğinde kaydırmaya izin ver */
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            /* YENİ: Sade ve açık renk arka plan */
+            background-color: var(--arkaplan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* YENİ: Ana Test Kartı */
+        .quiz-container {
+            width: 100%;
+            max-width: 500px; /* Daha geniş, daha modern */
+            background-color: var(--kart-arkaplan);
+            border-radius: 24px; /* Yumuşak kenarlar */
+            padding: clamp(20px, 5vw, 30px); /* Esnek iç boşluk */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); /* Yumuşak gölge */
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Eski .telefon-cerceve ve .ekran stilleri kaldırıldı */
+
+
+        /* Üst bar: Canlar ve Soru Sayacı */
+        .ust-bilgi {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--yazi-rengi-acik); 
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--arkaplan); /* İnce ayırıcı */
+            margin-bottom: 20px;
+        }
+
+        #canlar {
+            font-size: 1.5rem; /* Kalem emojileri boyutu */
+            display: flex;
+            gap: 5px;
+        }
+
+        #canlar span {
+            transition: opacity 0.3s ease;
+        }
+
+        #soru-sayaci {
+            font-size: 1.1rem; 
+            font-weight: 700;
+            background-color: #eef2f7; /* Arka plana uygun hafif ton */
+            color: var(--yazi-rengi); 
+            padding: 8px 14px;
+            border-radius: 12px;
+        }
+
+        /* Soru metni alanı */
+        #soru-alani {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px 0;
+            min-height: 120px; /* Soru için minimum yükseklik */
+        }
+
+        #soru-metni {
+            color: var(--yazi-rengi);
+            font-size: clamp(1.5rem, 4vw, 1.8rem); 
+            font-weight: 700;
+            line-height: 1.5;
+            padding: 0 5px; 
+            white-space: pre-line; /* YENİ: \n karakterlerini tanıması için eklendi */
+        }
+
+        /* Uyarı Alanı */
+        #uyari-alani {
+            height: 40px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        #uyari-metni {
+            font-size: 1.5rem; 
+            font-weight: 700;
+            visibility: hidden; 
+        }
+
+        #uyari-metni.dogru {
+            color: var(--dogru);
+            visibility: visible;
+        }
+
+        #uyari-metni.yanlis {
+            color: var(--yanlis);
+            visibility: visible;
+        }
+
+
+        /* Seçeneklerin ızgarası */
+        #secenekler {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .secenek {
+            border: none;
+            border-radius: 16px; /* Modern yuvarlaklık */
+            padding: clamp(18px, 5vw, 22px); 
+            font-size: clamp(1.4rem, 4.5vw, 1.7rem); 
+            font-weight: 700;
+            color: #ffffff; /* Renkli buton üzeri beyaz yazı */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Çok hafif gölge */
+            line-height: 1.2;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Renk atamaları (Sabitlendi) */
+        .secenek[data-color="1"] { background-color: var(--mavi); } 
+        .secenek[data-color="2"] { background-color: var(--pembe); }
+        .secenek[data-color="3"] { background-color: var(--yesil); }
+        .secenek[data-color="4"] { background-color: var(--sari); }
+
+
+        .secenek:not(:disabled):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .secenek:disabled {
+            cursor: not-allowed;
+            opacity: 0.8; 
+        }
+
+        /* Seçim sonrası durumlar */
+        .secenek.dogru {
+            background-color: var(--dogru) !important;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--dogru);
+            color: white; 
+        }
+
+        .secenek.yanlis {
+            background-color: var(--yanlis) !important;
+            opacity: 0.9;
+            color: white; 
+        }
+        
+        .secenek.soluk {
+            opacity: 0.5; 
+            transform: scale(0.95); /* Hafifçe küçült */
+        }
+
+        /* Sonuç Ekranı (Modal) */
+        #sonuc-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Daha yumuşak modal arka planı */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        #sonuc-modal.goster {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sonuc-kutu {
+            background-color: var(--kart-arkaplan);
+            padding: 30px 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: var(--yazi-rengi); 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        #sonuc-modal.goster .sonuc-kutu {
+            transform: scale(1);
+        }
+
+        .sonuc-kutu h2 {
+            font-size: 2.2rem; 
+            margin-bottom: 10px;
+            color: var(--yazi-rengi);
+        }
+
+        .sonuc-kutu p {
+            font-size: 1.5rem; 
+            margin-bottom: 25px;
+            color: var(--yazi-rengi-acik);
+        }
+
+        #yeniden-basla-btn {
+            background-color: var(--yesil); 
+            color: white; 
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-size: 1.1rem; 
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        #yeniden-basla-btn:hover {
+            background-color: #79a842; 
+            transform: translateY(-2px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- YENİ: Sade quiz kartı -->
+    <div class="quiz-container">
+        
+        <!-- Üst Bilgi Alanı --><div class="ust-bilgi">
+            <div id="canlar">
+                <!-- Canlar (kalemler) JavaScript ile eklenecek --></div>
+            <div id="soru-sayaci">1/16</div>
+        </div>
+
+        <!-- Soru Alanı --><div id="soru-alani">
+            <p id="soru-metni">Test başlıyor...</p>
+        </div>
+
+        <!-- Doğru/Yanlış Uyarı Alanı --><div id="uyari-alani">
+            <p id="uyari-metni"></p>
+        </div>
+
+        <!-- Seçenekler Alanı --><div id="secenekler">
+            <!-- Seçenekler JavaScript ile eklenecek --></div>
+
+    </div>
+    <!-- .quiz-container sonu -->
+
+    <!-- Sonuç Ekranı (Modal) --><div id="sonuc-modal">
+        <div class="sonuc-kutu">
+            <h2 id="sonuc-baslik">Test Bitti!</h2>
+            <p id="sonuc-metin">Skorunuz: 16/16</p>
+            <button id="yeniden-basla-btn">Yeniden Başla</button>
+        </div>
+    </div>
+
+    <script>
+        // DEĞİŞİKLİK: TÜM SORULAR YENİLENDİ
+        const tumSorular = [
+            // Tip 1: Toplama Alıştırmaları
+            { soru: "Aşağıdaki toplama işleminin sonucu kaçtır?\n 3.840 + 2.150", secenekler: ["5.990", "5.890", "6.090", "5.980"], dogru: 0 },
+            { soru: "İşlemin sonucu nedir?\n 6.050 + 1.900", secenekler: ["7.900", "7.950", "8.050", "8.000"], dogru: 1 },
+            { soru: "Üç toplananlı işlemin sonucu:\n 1.500 + 2.500 + 3.000", secenekler: ["6.000", "7.500", "6.500", "7.000"], dogru: 3 },
+            { soru: "Aşağıdaki toplama işleminin sonucu kaçtır?\n 4.455 + 3.322", secenekler: ["7.767", "7.777", "7.677", "8.777"], dogru: 1 },
+            { soru: "İşlemin sonucu nedir?\n 7.005 + 855", secenekler: ["7.850", "7.860", "7.960", "8.860"], dogru: 1 },
+            
+            // Tip 2: Verilmeyen Toplanan
+            { soru: "Verilmeyen toplananı bulun:\n 4.100 + ? = 7.000", secenekler: ["2.900", "3.100", "3.000", "2.800"], dogru: 0 },
+            { soru: "Verilmeyen toplananı bulun:\n ? + 2.200 = 5.500", secenekler: ["3.100", "7.700", "3.300", "3.200"], dogru: 2 },
+            { soru: "Toplama işleminde '?' olan yere hangi sayı gelmelidir?\n 1.900 + ? = 3.500", secenekler: ["1.500", "1.600", "2.400", "2.600"], dogru: 1 },
+            { soru: "Toplama işleminde '?' olan yere hangi sayı gelmelidir?\n ? + 3.450 = 6.200", secenekler: ["2.750", "2.850", "3.250", "9.650"], dogru: 0 },
+            { soru: "Verilmeyen toplananı bulun:\n 5.010 + ? = 8.000", secenekler: ["3.010", "2.990", "3.090", "13.010"], dogru: 1 },
+
+            // Tip 3: Problemler
+            { soru: "Bir fırıncı bir günde 2.450 ekmek ve 1.300 simit satıyor. Fırıncı toplam kaç adet ürün satmıştır?", secenekler: ["3.700", "3.750", "3.650", "3.850"], dogru: 1 },
+            { soru: "Bir sinema salonuna 1.280 seyirci geldi. 850 seyirci daha gelseydi salon dolacaktı. Salon toplam kaç kişiliktir?", secenekler: ["2.030", "2.130", "2.180", "2.230"], dogru: 1 },
+            { soru: "Bir çiftçi tarlasından 4.350 kg buğday ve 2.800 kg arpa topladı. Çiftçinin toplam kaç kg tahılı olmuştur?", secenekler: ["7.150", "7.050", "6.150", "7.250"], dogru: 0 },
+            { soru: "Bir kütüphaneye 2.150 yeni kitap geldi. Kütüphanede önceden 5.500 kitap olduğuna göre, toplam kitap sayısı kaç olmuştur?", secenekler: ["7.550", "7.600", "7.650", "7.750"], dogru: 2 },
+            { soru: "Bir mağaza, ayın ilk haftası 3.200 TL, ikinci haftası 4.100 TL kazandı. Mağazanın iki haftalık toplam kazancı nedir?", secenekler: ["7.200", "7.300", "8.300", "7.400"], dogru: 1 },
+            { soru: "Bir konseri ilk gün 3.480 kişi, ikinci gün 4.120 kişi izledi. Konseri iki günde toplam kaç kişi izlemiştir?", secenekler: ["7.500", "7.400", "7.700", "7.600"], dogru: 3 }
+        ];
+        // --- YENİ SORULAR SONU ---
+
+        // DOM Elementlerini Seç
+        const soruMetniEl = document.getElementById('soru-metni');
+        const seceneklerEl = document.getElementById('secenekler');
+        const soruSayaciEl = document.getElementById('soru-sayaci');
+        const canlarEl = document.getElementById('canlar');
+        const uyariMetniEl = document.getElementById('uyari-metni');
+        
+        const sonucModalEl = document.getElementById('sonuc-modal');
+        const sonucBaslikEl = document.getElementById('sonuc-baslik');
+        const sonucMetinEl = document.getElementById('sonuc-metin');
+        const yenidenBaslaBtn = document.getElementById('yeniden-basla-btn');
+
+        // Test Değişkenleri
+        let mevcutSoruIndex = 0;
+        let skor = 0;
+        let can = 4; // Görseldeki 4 kaleme karşılık
+        let secilenSorular; 
+        const toplamSoruAdedi = 16; // Her testte gösterilecek soru sayısı
+
+        // Testi Başlatan Ana Fonksiyon
+        function testiBaslat() {
+            mevcautSoruIndex = 0;
+            skor = 0;
+            can = 4;
+            
+            // Yeni sorular listesinden rastgele 16 tane seç
+            secilenSorular = [...tumSorular] // tüm soruların kopyasını al
+                .sort(() => Math.random() - 0.5) // karıştır
+                .slice(0, toplamSoruAdedi); // ilk 16'sını al
+
+            sonucModalEl.classList.remove('goster');
+            canlariGuncelle();
+            soruyuGoster();
+        }
+
+        // Canları (Kalemleri) Güncelle
+        function canlariGuncelle() {
+            canlarEl.innerHTML = ''; // İçeriği temizle
+            for (let i = 0; i < 4; i++) {
+                const kalem = document.createElement('span');
+                kalem.textContent = '✏️';
+                // Kalan can sayısından azsa, kalemi soluklaştır
+                if (i >= can) {
+                    kalem.style.opacity = '0.3';
+                }
+                canlarEl.appendChild(kalem);
+            }
+        }
+
+        // Ekrana Soruyu Yükle
+        function soruyuGoster() {
+            // Mevcut soru bittiyse veya can kalmadıysa testi bitir
+            if (mevcutSoruIndex >= secilenSorular.length || can <= 0) {
+                testiBitir();
+                return;
+            }
+
+            // Seçenekleri temizle
+            seceneklerEl.innerHTML = '';
+            
+            // Uyarı metnini temizle
+            uyariMetniEl.textContent = '';
+            uyariMetniEl.className = '';
+
+            const mevcutSoru = secilenSorular[mevcutSoruIndex];
+            
+            // Soru metnini ve sayacı güncelle
+            soruMetniEl.textContent = mevcutSoru.soru;
+            soruSayaciEl.textContent = `${mevcutSoruIndex + 1}/${secilenSorular.length}`;
+
+            // --- DEĞİŞEN LOGIC: Sabit Renk, Karışık Cevap ---
+            
+            // 1. Doğru cevabın index'ini al
+            const dogruIndex = mevcutSoru.dogru;
+            
+            // 2. Seçenekleri, metin ve doğruluk durumu içeren objelere dönüştür
+            let karisikSecenekler = mevcutSoru.secenekler.map((secenek, index) => ({
+                text: secenek,
+                isCorrect: index === dogruIndex
+            }));
+
+            // 3. Bu obje dizisini karıştır
+            karisikSecenekler.sort(() => Math.random() - 0.5);
+            
+            // 4. Karıştırılmış diziyi ekrana bas
+            karisikSecenekler.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('secenek');
+                button.textContent = option.text;
+                
+                // Renkleri sabit tut (1: Mavi, 2: Pembe, 3: Yeşil, 4: Sarı)
+                button.dataset.color = index + 1; 
+                
+                // Doğruluk bilgisini butonda sakla
+                button.dataset.isCorrect = option.isCorrect;
+                
+                button.addEventListener('click', secimiKontrolEt);
+                seceneklerEl.appendChild(button);
+            });
+            // --- LOGIC SONU ---
+        }
+
+        // Kullanıcının Seçimini Kontrol Et
+        function secimiKontrolEt(e) {
+            const secilenButon = e.target;
+            const isCorrect = secilenButon.dataset.isCorrect === 'true';
+
+            // Tüm butonları pasif yap
+            const tumButonlar = seceneklerEl.querySelectorAll('.secenek');
+            tumButonlar.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Kontrol et
+            if (isCorrect) {
+                // Doğru cevap
+                secilenButon.classList.add('dogru');
+                skor++;
+                
+                // Uyarı ver
+                uyariMetniEl.textContent = "Doğru!";
+                uyariMetniEl.className = 'dogru';
+
+                // Diğerlerini soluklaştır
+                tumButonlar.forEach(btn => {
+                    if (btn !== secilenButon) {
+                        btn.classList.add('soluk');
+                    }
+                });
+            } else {
+                // Yanlış cevap
+                secilenButon.classList.add('yanlis');
+                can--;
+                canlariGuncelle();
+                
+                // Uyarı ver
+                uyariMetniEl.textContent = "Yanlış!";
+                uyariMetniEl.className = 'yanlis';
+                
+                // Doğru cevabı bul ve göster
+                const dogruButon = seceneklerEl.querySelector('.secenek[data-isCorrect="true"]');
+                
+                if (dogruButon) {
+                    dogruButon.classList.add('dogru');
+                }
+                
+                // Yanlış ve doğru dışındakileri soluklaştır
+                tumButonlar.forEach(btn => {
+                    if (btn !== secilenButon && (!dogruButon || btn !== dogruButon)) {
+                        btn.classList.add('soluk');
+                    }
+                });
+            }
+
+            // Sonraki soruya geçmek için bekle
+            setTimeout(() => {
+                mevcutSoruIndex++;
+                soruyuGoster();
+            }, 1500); // 1.5 saniye bekle
+        }
+
+        // Testi Bitir ve Sonucu Göster
+        function testiBitir() {
+            if (can <= 0) {
+                sonucBaslikEl.textContent = "Kaybettiniz!";
+                sonucMetinEl.textContent = `Tüm canlarınızı kullandınız. Skorunuz: ${skor}/${secilenSorular.length}`;
+            } else {
+                sonucBaslikEl.textContent = "Tebrikler!";
+                sonucMetinEl.textContent = `Testi tamamladınız. Skorunuz: ${skor}/${secilenSorular.length}`;
+            }
+            sonucModalEl.classList.add('goster');
+        }
+
+        // Olay İzleyicileri
+        document.addEventListener('DOMContentLoaded', testiBaslat);
+        yenidenBaslaBtn.addEventListener('click', testiBaslat);
+
+    </script>
+</body>
+</html>
+
+
